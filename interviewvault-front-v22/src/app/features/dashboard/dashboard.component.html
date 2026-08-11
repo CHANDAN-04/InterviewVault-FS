@@ -1,0 +1,87 @@
+<div class="container dashboard page-motion">
+
+  <section class="hero animate-rise">
+    <div>
+      <h1>Welcome back, {{ currentUser()?.name }} 👋</h1>
+      <p class="text-muted">Pick a company, work topic by topic, and track every question you crack.</p>
+    </div>
+    @if (summary(); as s) {
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-value" style="color: var(--easy)">{{ s.totalSolved }}</span>
+          <span class="hero-stat-label">Solved</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-value" style="color: var(--medium)">{{ s.totalAttempted }}</span>
+          <span class="hero-stat-label">Attempted</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-value" style="color: var(--gold)">{{ s.totalBookmarked }}</span>
+          <span class="hero-stat-label">Bookmarked</span>
+        </div>
+      </div>
+    }
+  </section>
+
+  @if (loading()) {
+    <div class="flex-center" style="padding: 80px 0">
+      <span class="spinner"></span>
+    </div>
+  } @else {
+
+    <section class="section animate-rise delay-1 motion-stagger">
+      <div class="flex-between">
+        <h2 class="section-title">Browse by Company</h2>
+        <div class="section-actions">
+          <span class="text-muted" style="font-size: 13px">{{ companies().length }} companies</span>
+          @if (hasMoreCompanies()) {
+            <button class="btn btn-ghost btn-sm" (click)="toggleCompanies()">
+              {{ showAllCompanies() ? 'Show less' : 'See more' }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="company-grid">
+        @for (c of visibleCompanies(); track c.companyId; let i = $index) {
+          <button class="company-card" [style.--item-index]="i" (click)="goToCompany(c.companyId)">
+            <span class="company-avatar">{{ companyInitial(c.name) }}</span>
+            <span class="company-name">{{ c.name }}</span>
+            <span class="company-cta">View questions →</span>
+          </button>
+        }
+        @empty {
+          <p class="text-muted">No companies added yet — check back soon.</p>
+        }
+      </div>
+    </section>
+
+    <section class="section animate-rise delay-2 motion-stagger">
+      <div class="flex-between">
+        <h2 class="section-title">Shuffled Questions</h2>
+        <button class="btn btn-ghost btn-sm" (click)="reshuffle()">
+          🔀 Shuffle again
+        </button>
+      </div>
+
+      <div class="card question-table">
+        <div class="q-row q-row-head">
+          <span>Difficulty</span>
+          <span>Question</span>
+          <span>Topic</span>
+          <span></span>
+        </div>
+        @for (q of shuffledQuestions(); track q.questionId; let i = $index) {
+          <div class="q-row" [style.--row-index]="i" (click)="goToQuestion(q.questionId)">
+            <span><app-difficulty-badge [difficulty]="q.difficulty"></app-difficulty-badge></span>
+            <span class="q-title">{{ q.title }}</span>
+            <span class="q-topic">{{ q.topicName }}</span>
+            <span class="q-view">View →</span>
+          </div>
+        }
+        @empty {
+          <div class="q-empty text-muted">No approved questions yet — be the first to add one!</div>
+        }
+      </div>
+    </section>
+  }
+</div>

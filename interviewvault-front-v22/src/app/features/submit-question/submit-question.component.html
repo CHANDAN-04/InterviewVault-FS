@@ -1,0 +1,103 @@
+<div class="container submit-page page-motion">
+  <div class="submit-header">
+    <h1>Contribute a Question</h1>
+    <p class="text-muted">
+      Encountered a question in an interview that isn't listed yet? Add it below —
+      it'll go to an admin for review before it shows up for everyone.
+    </p>
+  </div>
+
+  @if (loading()) {
+    <div class="flex-center" style="padding: 60px 0"><span class="spinner"></span></div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" class="card submit-form motion-stagger">
+      <div class="field">
+        <label>Question title</label>
+        <input class="input" formControlName="title" placeholder="e.g. Two Sum" />
+        @if (form.get('title')?.invalid && form.get('title')?.touched) {
+          <span class="field-error">Title is required.</span>
+        }
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Company</label>
+          <select class="select" formControlName="companyId">
+            <option [value]="null" disabled>Select a company</option>
+            @for (c of companies(); track c.companyId) {
+              <option [value]="c.companyId">{{ c.name }}</option>
+            }
+          </select>
+          @if (form.get('companyId')?.invalid && form.get('companyId')?.touched) {
+            <span class="field-error">Please select a company.</span>
+          }
+        </div>
+        <div class="field">
+          <label>Topic</label>
+          <select class="select" formControlName="topicId">
+            <option [value]="null" disabled>Select a topic</option>
+            @for (t of topics(); track t.topicId) {
+              <option [value]="t.topicId">{{ t.name }}</option>
+            }
+          </select>
+          @if (form.get('topicId')?.invalid && form.get('topicId')?.touched) {
+            <span class="field-error">Please select a topic.</span>
+          }
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Difficulty</label>
+        <select class="select" formControlName="difficulty">
+          <option value="EASY">Easy</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="HARD">Hard</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Description</label>
+        <textarea class="textarea" formControlName="description" rows="4" placeholder="What is the problem asking?"></textarea>
+        @if (form.get('description')?.invalid && form.get('description')?.touched) {
+          <span class="field-error">Description is required.</span>
+        }
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Input format (optional)</label>
+          <textarea class="textarea" formControlName="inputFormat" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label>Output format (optional)</label>
+          <textarea class="textarea" formControlName="outputFormat" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Constraints (optional)</label>
+        <textarea class="textarea" formControlName="constraints" rows="2" placeholder="e.g. 1 <= n <= 10^5"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Solution / explanation</label>
+        <textarea class="textarea" formControlName="solutionText" rows="5" placeholder="Explain the approach you'd use to solve it..."></textarea>
+        @if (form.get('solutionText')?.invalid && form.get('solutionText')?.touched) {
+          <span class="field-error">A solution/explanation is required.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label>External link (optional)</label>
+        <input class="input" formControlName="externalLink" placeholder="https://leetcode.com/problems/two-sum/" />
+        <span class="text-muted" style="font-size: 12px;">If this question exists on LeetCode/Codeforces/HackerEarth, paste the link here so others can "Solve" it there.</span>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          @if (submitting()) { <span class="spinner"></span> Submitting... } @else { Submit for review }
+        </button>
+      </div>
+    </form>
+  }
+</div>

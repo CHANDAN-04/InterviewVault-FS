@@ -1,0 +1,50 @@
+@if (loading()) {
+  <div class="flex-center" style="padding: 100px 0">
+    <span class="spinner"></span>
+  </div>
+} @else {
+  <div class="container company-page page-motion">
+
+    <div class="company-header">
+      <span class="company-header-avatar">#</span>
+      <div>
+        <h1>{{ topic()?.name ?? 'Topic' }}</h1>
+        <p class="text-muted">{{ questions().length }} questions across every company</p>
+      </div>
+    </div>
+
+    @if (questions().length === 0) {
+      <div class="card empty-state">
+        <p>No approved questions tagged "{{ topic()?.name }}" yet.</p>
+      </div>
+    } @else {
+      <div class="topic-accordion">
+        <div class="topic-body" style="border-top: none;">
+          <div class="q-table-head">
+            <span>Difficulty</span>
+            <span>Question Name</span>
+            <span>View</span>
+            <span>Solve</span>
+          </div>
+          @for (q of questions(); track q.questionId) {
+            <div class="q-table-row" (click)="viewQuestion(q.questionId)">
+              <span><app-difficulty-badge [difficulty]="q.difficulty"></app-difficulty-badge></span>
+              <span class="q-name">{{ q.title }}</span>
+              <span>
+                <button class="btn btn-outline btn-sm" (click)="$event.stopPropagation(); viewQuestion(q.questionId)">View</button>
+              </span>
+              <span>
+                <button
+                  class="btn btn-success btn-sm"
+                  [disabled]="!q.externalLink"
+                  (click)="solve($event, q.externalLink)">
+                  Solve ↗
+                </button>
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}

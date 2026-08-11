@@ -1,0 +1,71 @@
+@if (loading()) {
+  <div class="flex-center" style="padding: 100px 0">
+    <span class="spinner"></span>
+  </div>
+} @else {
+  <div class="container company-page page-motion">
+    <button class="back-link" (click)="goBack()" aria-label="Go back to previous page">
+      ← Back
+    </button>
+
+    <div class="company-header">
+      <span class="company-header-avatar">{{ companyInitial(company()?.name) }}</span>
+      <div>
+        <h1>{{ company()?.name }}</h1>
+        <p class="text-muted">{{ totalQuestions() }} questions across {{ topicGroups().length }} topics</p>
+      </div>
+    </div>
+
+    @if (topicGroups().length === 0) {
+      <div class="card empty-state">
+        <p>No approved questions for {{ company()?.name }} yet.</p>
+        <p class="text-muted" style="font-size: 13px; margin-top: 6px;">
+          Encountered a question from this company? Submissions are reviewed by an admin before they appear here.
+        </p>
+      </div>
+    }
+
+    @for (group of topicGroups(); track group.topicName) {
+      <div class="topic-accordion">
+        <button class="topic-header" (click)="toggleTopic(group.topicName)">
+          <span class="topic-chevron" [class.open]="isExpanded(group.topicName)">▸</span>
+          <span class="topic-name">{{ group.topicName }}</span>
+          <span class="topic-counts">
+            @if (group.easy.length) { <span class="mini-count mini-easy">{{ group.easy.length }} Easy</span> }
+            @if (group.medium.length) { <span class="mini-count mini-medium">{{ group.medium.length }} Medium</span> }
+            @if (group.hard.length) { <span class="mini-count mini-hard">{{ group.hard.length }} Hard</span> }
+          </span>
+          <span class="topic-total">{{ group.total }} questions</span>
+        </button>
+
+        @if (isExpanded(group.topicName)) {
+          <div class="topic-body">
+            <div class="q-table-head">
+              <span>Difficulty</span>
+              <span>Question Name</span>
+              <span>View</span>
+              <span>Solve</span>
+            </div>
+            @for (q of group.all; track q.questionId) {
+              <div class="q-table-row" (click)="viewQuestion(q.questionId)">
+                <span><app-difficulty-badge [difficulty]="q.difficulty"></app-difficulty-badge></span>
+                <span class="q-name">{{ q.title }}</span>
+                <span>
+                  <button class="btn btn-outline btn-sm" (click)="$event.stopPropagation(); viewQuestion(q.questionId)">View</button>
+                </span>
+                <span>
+                  <button
+                    class="btn btn-success btn-sm"
+                    [disabled]="!q.externalLink"
+                    (click)="solve($event, q.externalLink)">
+                    Solve ↗
+                  </button>
+                </span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

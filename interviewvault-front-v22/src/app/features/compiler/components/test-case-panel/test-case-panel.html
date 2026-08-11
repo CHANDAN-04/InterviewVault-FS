@@ -1,0 +1,73 @@
+<div class="testcase-panel">
+  <!-- Loading -->
+
+  @if (loading()) {
+    <div class="loading">Loading test cases...</div>
+  }
+
+  <!-- No Test Cases -->
+
+  @else if (testCases().length === 0) {
+    <div class="empty">No public test cases available.</div>
+  }
+
+  <!-- Test Cases -->
+
+  @else {
+    <!-- Header -->
+
+    <div class="header">
+      <h3>Sample Test Cases</h3>
+
+      <div class="tabs">
+        @for (testCase of testCases(); track testCase.testCaseId; let i = $index) {
+          <button class="tab" [class.active]="selectedIndex() === i" (click)="select(i)">
+            Case {{ i + 1 }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Input / Output -->
+
+    @if (current(); as tc) {
+      <div class="grid">
+        <!-- Input -->
+
+        <div class="card">
+          <div class="card-header">Input</div>
+
+          <pre class="code">
+  
+  {{ tc.input }}
+  
+            </pre>
+        </div>
+
+        <!-- Expected Output -->
+
+        <div class="card">
+          <div class="card-header">Expected Output</div>
+
+          <pre class="code">
+  
+  {{ tc.expectedOutput }}
+  
+            </pre>
+        </div>
+      </div>
+
+      <!-- Explanation -->
+
+      @if (tc.explanation) {
+        <div class="explanation">
+          <div class="card-header">Explanation</div>
+
+          <div class="explanation-body">
+            {{ tc.explanation }}
+          </div>
+        </div>
+      }
+    }
+  }
+</div>

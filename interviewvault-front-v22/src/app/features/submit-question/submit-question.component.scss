@@ -1,0 +1,40 @@
+.submit-page {
+  padding: 32px 24px 60px;
+  max-width: 720px;
+}
+
+.submit-header {
+  margin-bottom: 24px;
+}
+
+.submit-header h1 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.submit-header p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.submit-form {
+  padding: 28px 32px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}

@@ -1,0 +1,152 @@
+<div class="question-page" *ngIf="!loading(); else loadingTpl">
+  <header class="question-header" *ngIf="question() as q">
+    <div class="header-left">
+      <button class="back-btn" (click)="goBack()">← Back</button>
+
+      <div>
+        <h1>{{ q.title }}</h1>
+
+        <div class="meta-row">
+          <app-difficulty-badge [difficulty]="q.difficulty">
+          </app-difficulty-badge>
+
+          <span class="topic">
+            {{ q.topicName }}
+          </span>
+
+          <span class="company" *ngFor="let company of q.companies">
+            {{ company }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button
+        class="status-btn attempted"
+        [class.active]="isAttempted()"
+        (click)="mark('ATTEMPTED')"
+      >
+        Attempted
+      </button>
+
+      <button
+        class="status-btn solved"
+        [class.active]="isSolved()"
+        (click)="mark('SOLVED')"
+      >
+        Solved
+      </button>
+
+      <button
+        class="status-btn bookmark"
+        [class.active]="isBookmarked()"
+        (click)="mark('BOOKMARKED')"
+      >
+        Bookmark
+      </button>
+
+      <button class="solve-btn" (click)="solve()">Open Judge</button>
+    </div>
+  </header>
+
+  <div class="workspace" *ngIf="question() as q">
+    <!-- LEFT -->
+
+    <section class="question-panel">
+      <nav class="tabs">
+        <button
+          [class.active]="activeTab() === 'description'"
+          (click)="activeTab.set('description')"
+        >
+          Description
+        </button>
+
+        <button
+          [class.active]="activeTab() === 'solution'"
+          (click)="activeTab.set('solution')"
+        >
+          Solution
+        </button>
+      </nav>
+
+      <!-- DESCRIPTION -->
+
+      <div class="question-content" *ngIf="activeTab() === 'description'">
+        <section>
+          <h2>Description</h2>
+
+          <div class="text-block">
+            {{ q.description }}
+          </div>
+        </section>
+
+        <section *ngIf="q.inputFormat">
+          <h2>Input Format</h2>
+
+          <pre>{{ q.inputFormat }}</pre>
+        </section>
+
+        <section *ngIf="q.outputFormat">
+          <h2>Output Format</h2>
+
+          <pre>{{ q.outputFormat }}</pre>
+        </section>
+
+        <section *ngIf="q.constraints">
+          <h2>Constraints</h2>
+
+          <pre>{{ q.constraints }}</pre>
+        </section>
+      </div>
+
+      <!-- SOLUTION -->
+
+      <div class="solution-content" *ngIf="activeTab() === 'solution'">
+        <ng-container *ngIf="solutionVisible(); else hiddenSolution">
+          <pre class="solution-box">
+
+{{ q.solutionText }}
+
+          </pre>
+        </ng-container>
+
+        <ng-template #hiddenSolution>
+          <div class="solution-locked">
+            <div class="icon">🔒</div>
+
+            <h2>Solution Hidden</h2>
+
+            <p>Try solving the question before viewing the solution.</p>
+
+            <button class="reveal-btn" (click)="revealSolution()">
+              Reveal Solution
+            </button>
+          </div>
+        </ng-template>
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+
+    <section class="compiler-panel">
+      <div class="compiler-header">
+        <h3>Code Editor</h3>
+      </div>
+
+      <app-compiler
+        [questionId]="q.questionId"
+        (submitted)="onSubmitted($event)"
+      >
+      </app-compiler>
+    </section>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="loading-page">
+    <div class="spinner"></div>
+
+    <p>Loading Question...</p>
+  </div>
+</ng-template>

@@ -1,0 +1,63 @@
+<div class="container profile-page page-motion motion-stagger">
+  <div class="profile-hero card">
+    <span class="hero-avatar">{{ initials(auth.currentUser()?.name) }}</span>
+    <div class="hero-info">
+      <h1>{{ auth.currentUser()?.name }}</h1>
+      <p class="text-muted">{{ auth.currentUser()?.email }}</p>
+      <span class="role-pill">{{ auth.currentUser()?.role }}</span>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="flex-center" style="padding: 80px 0">
+      <span class="spinner"></span>
+    </div>
+  } @else {
+
+    <div class="stat-grid">
+      <div class="card stat-card">
+        <span class="stat-icon" style="color: var(--easy)">✅</span>
+        <span class="stat-number">{{ summary()?.totalSolved ?? 0 }}</span>
+        <span class="stat-caption">Solved</span>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-icon" style="color: var(--medium)">🕓</span>
+        <span class="stat-number">{{ summary()?.totalAttempted ?? 0 }}</span>
+        <span class="stat-caption">Attempted</span>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-icon" style="color: var(--gold)">🔖</span>
+        <span class="stat-number">{{ summary()?.totalBookmarked ?? 0 }}</span>
+        <span class="stat-caption">Bookmarked</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="flex-between" style="margin-bottom: 16px">
+        <h2 class="section-title">My Activity</h2>
+        <div class="filter-tabs">
+          <button class="filter-tab" [class.active]="activeFilter() === 'ALL'" (click)="setFilter('ALL')">All</button>
+          <button class="filter-tab" [class.active]="activeFilter() === 'SOLVED'" (click)="setFilter('SOLVED')">Solved</button>
+          <button class="filter-tab" [class.active]="activeFilter() === 'ATTEMPTED'" (click)="setFilter('ATTEMPTED')">Attempted</button>
+          <button class="filter-tab" [class.active]="activeFilter() === 'BOOKMARKED'" (click)="setFilter('BOOKMARKED')">Bookmarked</button>
+        </div>
+      </div>
+
+      <div class="card activity-list">
+        @for (e of filteredEntries(); track e.progressId) {
+          <div class="activity-row" (click)="viewQuestion(e.questionId)">
+            <span class="activity-icon">{{ statusIcon(e.status) }}</span>
+            <span class="activity-title">{{ e.questionTitle }}</span>
+            <span class="activity-status">{{ e.status }}</span>
+            <span class="activity-date text-muted">{{ e.updatedAt | date: 'MMM d, y' }}</span>
+          </div>
+        }
+        @empty {
+          <div class="empty-activity text-muted">
+            Nothing here yet — go solve a question and mark your progress!
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

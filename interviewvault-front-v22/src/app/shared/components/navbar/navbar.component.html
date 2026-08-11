@@ -1,0 +1,119 @@
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a class="brand" routerLink="/dashboard">
+      <span class="brand-mark">&lt;/&gt;</span>
+      <span class="brand-text">Interview<span class="brand-accent">Vault</span></span>
+    </a>
+
+    @if (auth.isLoggedIn()) {
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            placeholder="Search companies or topics… e.g. Amazon, Dynamic Programming"
+            [ngModel]="searchTerm"
+            (ngModelChange)="onSearchChange($event)"
+            (focus)="searchTerm && searchOpen.set(true)"
+          />
+          @if (searchTerm) {
+            <button class="clear-btn" (click)="closeSearch()" aria-label="Clear search">✕</button>
+          }
+        </div>
+
+        @if (searchOpen()) {
+          <div class="search-dropdown">
+            @if (searching()) {
+              <div class="search-loading"><span class="spinner"></span> Searching…</div>
+            } @else {
+              @if (results().companies.length === 0 && results().topics.length === 0) {
+                <div class="search-empty">No companies or topics match "{{ searchTerm }}"</div>
+              } @else {
+                @if (results().companies.length > 0) {
+                  <div class="search-section-label">Companies</div>
+                  @for (c of results().companies; track c.companyId) {
+                    <button class="search-row" (click)="goToCompany(c.companyId)">
+                      <span class="row-icon company-icon">{{ c.name.charAt(0) }}</span>
+                      <span class="row-text">
+                        <span class="row-title">{{ c.name }}</span>
+                        <span class="row-sub">View all questions asked by {{ c.name }}</span>
+                      </span>
+                      <span class="row-arrow">→</span>
+                    </button>
+                  }
+                }
+                @if (results().topics.length > 0) {
+                  <div class="search-section-label">Topics</div>
+                  @for (t of results().topics; track t.topicId) {
+                    <button class="search-row" (click)="goToTopic(t.topicId)">
+                      <span class="row-icon topic-icon">#</span>
+                      <span class="row-text">
+                        <span class="row-title">{{ t.name }}</span>
+                        <span class="row-sub">Browse every question tagged {{ t.name }}</span>
+                      </span>
+                      <span class="row-arrow">→</span>
+                    </button>
+                  }
+                }
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <div class="navbar-right">
+      @if (auth.isLoggedIn()) {
+        <a class="btn btn-ghost btn-sm nav-link" routerLink="/submit-question">+ Contribute</a>
+        @if (auth.currentUser()?.role === 'ADMIN') {
+          <a class="btn btn-outline btn-sm nav-link" routerLink="/admin">🛠 Admin</a>
+        }
+        <div class="profile-wrap">
+          <button class="avatar-btn" (click)="toggleProfile()">
+            <span class="avatar">{{ initials(auth.currentUser()?.name) }}</span>
+          </button>
+
+          @if (profileOpen()) {
+            <div class="profile-dropdown">
+              <div class="profile-header">
+                <span class="avatar avatar-lg">{{ initials(auth.currentUser()?.name) }}</span>
+                <div>
+                  <div class="profile-name">{{ auth.currentUser()?.name }}</div>
+                  <div class="profile-email">{{ auth.currentUser()?.email }}</div>
+                </div>
+              </div>
+
+              <div class="profile-stats">
+                <div class="stat">
+                  <span class="stat-value stat-solved">{{ summary()?.totalSolved ?? 0 }}</span>
+                  <span class="stat-label">Solved</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-value stat-attempted">{{ summary()?.totalAttempted ?? 0 }}</span>
+                  <span class="stat-label">Attempted</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-value stat-bookmarked">{{ summary()?.totalBookmarked ?? 0 }}</span>
+                  <span class="stat-label">Saved</span>
+                </div>
+              </div>
+
+              <a class="profile-link" routerLink="/profile" (click)="profileOpen.set(false)">View full progress</a>
+              <a class="profile-link" routerLink="/submit-question" (click)="profileOpen.set(false)">Contribute a question</a>
+              @if (auth.currentUser()?.role === 'ADMIN') {
+                <a class="profile-link" routerLink="/admin" (click)="profileOpen.set(false)">Admin console</a>
+              }
+              <button class="profile-logout" (click)="logout()">Log out</button>
+            </div>
+          }
+        </div>
+      } @else {
+        <a class="btn btn-outline btn-sm" routerLink="/login">Log in</a>
+        <a class="btn btn-primary btn-sm" routerLink="/register">Sign up</a>
+      }
+    </div>
+  </div>
+</nav>
